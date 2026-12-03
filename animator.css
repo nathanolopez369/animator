@@ -1,0 +1,380 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  --button-bg: #202640;
+  --button-hover: #2b3554;
+  --button-active: #181e34;
+  --button-border: #414b6a;
+  --button-text: #e3e8f6;
+  --button-accent: #a8bfff;
+  --button-accent-hover: #c3d1ff;
+  --button-accent-active: #8faaf3;
+  --button-accent-text: #121a32;
+  --button-focus: #b5caff;
+  --button-height: 32px;
+  --button-radius: 6px;
+  --button-padding: 5px 11px;
+  --button-font: 600 13px/1.2 system-ui, sans-serif;
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+.studio-button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height);
+  padding: var(--button-padding);
+  border: 1px solid var(--studio-border, var(--button-border));
+  border-radius: var(--button-radius);
+  color: var(--studio-text, var(--button-text));
+  background: var(--studio-bg, var(--button-bg));
+  font: var(--button-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.studio-button:hover:not(:disabled) {
+  background: var(--studio-hover, var(--button-hover));
+}
+
+.studio-button:active:not(:disabled) {
+  background: var(--studio-active, var(--button-active));
+}
+
+.studio-button:focus-visible {
+  outline: 2px solid var(--button-focus);
+  outline-offset: 2px;
+}
+
+.studio-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.studio-button--primary {
+  --studio-bg: var(--button-accent);
+  --studio-border: var(--button-accent);
+  --studio-text: var(--button-accent-text);
+  --studio-hover: var(--button-accent-hover);
+  --studio-active: var(--button-accent-active);
+}
+
+.studio-button--icon:not([hidden]) {
+  min-width: var(--button-height);
+  padding-inline: 6px;
+}
+
+#drawing-select {
+  color-scheme: dark;
+  min-height: var(--button-height);
+  padding: 5px 8px;
+  border: 1px solid var(--button-border);
+  border-radius: var(--button-radius);
+  background-color: var(--button-bg);
+  color: var(--button-text);
+  font: var(--button-font);
+  cursor: pointer;
+}
+
+#drawing-select:hover {
+  background-color: var(--button-hover);
+}
+
+#drawing-select:focus-visible {
+  outline: 2px solid var(--button-focus);
+  outline-offset: 2px;
+}
+
+#drawing-select option {
+  background-color: var(--button-bg);
+  color: var(--button-text);
+}
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.control-row,
+.control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.control-row {
+  gap: 8px 16px;
+  padding: 8px 12px;
+}
+
+.drawing-controls {
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 10px;
+  font-size: 12px;
+}
+
+.playback-row {
+  justify-content: center;
+  column-gap: 24px;
+  border-top: 1px solid #343a56;
+}
+
+.control-group {
+  gap: 8px;
+}
+
+#shape-slider {
+  width: 4.5rem;
+}
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+
+.color-control,
+.drawing-control,
+.shape-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.palette-controls {
+  display: contents;
+}
+
+.brightness-control input {
+  width: 4rem;
+  accent-color: #9fd1ff;
+}
+
+.brightness-control span {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#color-slider {
+  appearance: none;
+  width: 5.5rem;
+  height: 10px;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+  cursor: pointer;
+}
+
+#color-slider:disabled {
+  cursor: default;
+}
+
+#color-slider[data-palette="berkeley"] {
+  background: linear-gradient(to right, #002676, #fdb515);
+}
+
+#color-slider[data-palette="ocean"] {
+  background: linear-gradient(to right, #064476, #72e5e1);
+}
+
+#color-slider[data-palette="ember"] {
+  background: linear-gradient(to right, #9b2048, #ff9d3d);
+}
+
+#color-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--color-thumb, #e8d8b0);
+  box-shadow: 0 0 0 1px #101722;
+}
+
+#color-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--color-thumb, #e8d8b0);
+  box-shadow: 0 0 0 1px #101722;
+}
+
+#animation-canvas {
+  cursor: grab;
+  touch-action: none;
+  filter: brightness(var(--drawing-brightness, 1));
+}
+
+#animation-canvas:active {
+  cursor: grabbing;
+}
+
+#animation-canvas.campanile-door-hover:not(:active) {
+  cursor: pointer;
+}
+
+#animation-canvas:focus-visible {
+  outline: 2px solid #6de5d5;
+  outline-offset: -2px;
+}
+
+#front-view-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+}
+
+#focus-view-button {
+  min-width: 6.5rem;
+}
+
+.maze-game,
+.campanile-tour {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: auto;
+  background: #101722;
+}
